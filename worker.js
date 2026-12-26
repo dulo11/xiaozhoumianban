@@ -14,9 +14,29 @@ const 特征码字典 = [
 	String(2407 * 300 - 10).split('').reverse().join('')
 ];
 const 汇聚订阅_UA = 'v2rayN/kexue-fuxicun-top-Pages (https://github.com/fuxicun-top/kexue-fuxicun-top-Pages)';
+// 静态页面的访问失败不应导致 Worker 抛出未捕获异常。
+async function 获取静态页面(路径 = '') {
+	const 备用页面 = 'https://dulo11.github.io/xiaozhoumianban';
+	for (const origin of [Pages静态页面, 备用页面]) {
+		try {
+			const response = await fetch(origin + 路径, { signal: AbortSignal.timeout(8000) });
+			if (response.status < 500 && response.status !== 403 && response.status !== 429) return response;
+		} catch (_) { }
+	}
+	return new Response('静态页面暂时不可用，请稍后重试。', {
+		status: 503,
+		headers: {'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store'}
+	});
+}
 ///////////////////////////////////////////////////////主程序入口///////////////////////////////////////////////
 export default {
 	async fetch(request, env, ctx) {
+		// 只检查 Worker 是否运行，不读取环境密钥或 KV。
+		if (request.method === 'GET' && new URL(request.url).pathname === '/.well-known/mianban-health') {
+			return new Response(JSON.stringify({ status: 'ok', version: EDT_版本号 }), {
+				headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+			});
+		}
 		let 请求URL文本 = request.url.replace(/%5[Cc]/g, '').replace(/\\/g, '');
 		const 请求URL锚点索引 = 请求URL文本.indexOf('#');
 		const 请求URL主体部分 = 请求URL锚点索引 === -1 ? 请求URL文本 : 请求URL文本.slice(0, 请求URL锚点索引);
@@ -41,7 +61,7 @@ export default {
 		反代并发拨号数 = Math.max(1, Number(env.PROXY_CONCURRENT_DIAL) || 反代并发拨号数);
 		TCP并发拨号数 = Math.max(1, Number(env.TCP_CONCURRENT_DIAL) || TCP并发拨号数);
 		if (!env.TCP_CONCURRENT_DIAL && TCP并发拨号数 !== 1 && 识别运营商(request) === 'cmcc') TCP并发拨号数 = 1;
-		let 默认反代IP = (`${request.cf.colo}.${特征码字典[0]}.${特征码字典[1]}SsSs.nEt`).toLowerCase(), 默认反代兜底 = true;
+		let 默认反代IP = (`${request.cf?.colo || 'unknown'}.${特征码字典[0]}.${特征码字典[1]}SsSs.nEt`).toLowerCase(), 默认反代兜底 = true;
 		if (env.PROXYIP) {
 			const proxyIPs = await 整理成数组(env.PROXYIP);
 			默认反代IP = proxyIPs[Math.floor(Math.random() * proxyIPs.length)];
@@ -84,9 +104,9 @@ export default {
 			// 仅代理首页相关静态资源到 GitHub Pages（login/admin/sub 等由 Worker 内部处理）
 			if (!访问路径 || 访问路径.startsWith('asset/') ||
 				访问路径 === 'favicon.ico' || 访问路径 === 'robots.txt') {
-				return fetch(Pages静态页面 + (访问路径 ? '/' + 访问路径 : '') + url.search);
+				return 获取静态页面((访问路径 ? '/' + 访问路径 : '') + url.search);
 			}
-			if (!管理员密码) return fetch(Pages静态页面 + '/noADMIN').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });
+			if (!管理员密码) return 获取静态页面('/noADMIN').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });
 			if (env.KV && typeof env.KV.get === 'function') {
 				const 区分大小写访问路径 = url.pathname.slice(1);
 				// 公开接口：获取首页配置（grzy.json）
@@ -94,7 +114,7 @@ export default {
 					let grzyJSON = await env.KV.get('grzy.json');
 					if (!grzyJSON) {
 						try {
-							const resp = await fetch(Pages静态页面 + '/admin/grzy.json');
+							const resp = await 获取静态页面('/admin/grzy.json');
 							if (resp.ok) {
 								grzyJSON = await resp.text();
 							} else {
@@ -126,7 +146,7 @@ export default {
 							return 响应;
 						}
 					}
-					return fetch(Pages静态页面 + '/login');
+					return 获取静态页面('/login');
 				} else if (访问路径 === 'admin' || 访问路径.startsWith('admin/')) {//验证cookie后响应管理页面
 					const cookies = request.headers.get('Cookie') || '';
 					const authCookie = cookies.split(';').find(c => c.trim().startsWith('auth='))?.split('=')[1];
@@ -329,7 +349,7 @@ export default {
 					}
 
 					ctx.waitUntil(请求日志记录(env, request, 访问IP, 'Admin_Login', config_JSON));
-					return fetch(Pages静态页面 + '/admin' + url.search);
+					return 获取静态页面('/admin' + url.search);
 				} else if (访问路径 === 'logout' || uuidRegex.test(访问路径)) {//清除cookie并跳转到登录页面
 					const 响应 = new Response('重定向中...', { status: 302, headers: { 'Location': '/login' } });
 					响应.headers.set('Set-Cookie', 'auth=; Path=/; Max-Age=0; HttpOnly');
@@ -533,8 +553,8 @@ export default {
 					if (authCookie && authCookie == await MD5MD5(UA + 加密秘钥 + 管理员密码)) return fetch(new Request('https://speed.cloudflare.com/locations', { headers: { 'Referer': 'https://speed.cloudflare.com/' } }));
 				} else if (访问路径 === 'robots.txt') return new Response('User-agent: *\nDisallow: /', { status: 200, headers: { 'Content-Type': 'text/plain; charset=UTF-8' } });
 				// 未匹配的路径：兜底到 GitHub Pages 静态文件
-				return fetch(Pages静态页面 + url.pathname + url.search);
-			} else if (!envUUID) return fetch(Pages静态页面 + '/noKV').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });
+				return 获取静态页面(url.pathname + url.search);
+			} else if (!envUUID) return 获取静态页面('/noKV').then(r => { const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate'); headers.set('Pragma', 'no-cache'); headers.set('Expires', '0'); return new Response(r.body, { status: 404, statusText: r.statusText, headers }) });
 		}
 
 		let 伪装页URL = env.URL || 'nginx';
@@ -561,7 +581,7 @@ export default {
 			return 反代响应;
 		} catch (error) { }
 		// 兜底：代理到 GitHub Pages
-		return fetch(Pages静态页面 + url.pathname + url.search);
+		return 获取静态页面(url.pathname + url.search);
 	}
 };
 ///////////////////////////////////////////////////////////////////////叉HTTP传输数据///////////////////////////////////////////////
