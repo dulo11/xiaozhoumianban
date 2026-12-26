@@ -1,6 +1,9 @@
 # Existing Cloudflare Worker production configuration.
 name = "mianban"
 main = "worker.js"
+# The upstream Worker is already a standalone ESM script.
+no_bundle = true
+find_additional_modules = false
 compatibility_date = "2026-08-18"
 compatibility_flags = []
 keep_vars = true
