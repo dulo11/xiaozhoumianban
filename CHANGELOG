@@ -1,47 +1,13 @@
-## v2.1.20261108073000
-- 新增: 在线更新检测提示，访问管理后台检测到新版本时弹出提示并高亮版本徽标
-- 新增: 版本徽标"需要更新"状态小红点脉冲动画与减弱动效适配
-- 新增: jsDelivr CDN 镜像并发优选机制，自动选择可用镜像加载二维码与地图资源
-- 新增: 开屏加载动画，优化页面首次渲染体验
-- 新增: 自定义优选协议/备注语法高亮，链式 token 高亮与高亮层宽度同步
-- 新增: 在线优选域名支持，优选标签与传输协议描述优化
-- 新增: 链式代理主机/端口输入处理与网格布局优化，公开代理库协议筛选
-- 新增: sstp 协议支持与节点列表、地区选择优化
-- 新增: 追踪类型源支持，增强 IP 检测与网络信息展示
-- 优化: 汇聚订阅与优选订阅生成器请求统一携带本机标识与版本号（Uid/Version）
-- 优化: 本机标识头/键获取逻辑重构，提升请求处理一致性
-- 优化: 订阅转换配置默认启用展开规则全文（EXPAND）
-- 优化: 网络信息加载等待 DOM 解析完成，避免第三方资源影响初始化
-- 优化: 字体加载方式与 IP 模式加载逻辑，减少重复请求
-- 优化: 设计令牌与主题切换增强，深色模式细节完善
-- 优化: 管理页面小屏幕（768px/480px）信息密度适配，结果过滤菜单滚动穿透防护
-- 优化: User-Agent 品牌更新为 kexue-fuxicun-top-Pages
-- 地址: 静态页面地址指向 https://fuxicun-top.github.io/kexue-fuxicun-top-Pages
-
-## v2.1.20260917073000
-- 新增: 节点 ALPN 协议协商配置（支持手动指定 h3/h2/http1.1 协议组合，含风险确认弹窗）
-- 新增: 订阅转换配置支持 UDP、XUDP、TLS 1.3、插入节点类型、基础节点排序、展开规则全文选项
-- 新增: ECH 与浏览器指纹冲突检测弹窗，提升配置可用性
-- 新增: 本地优选工具选择与类型筛选，网络警告处理优化
-- 新增: 后台可配置 TCP 并发拨号数与反代并发拨号数
-- 优化: 下游 Grain 合包流低水位与最大等待轮次调度，上行合包目标提升至 20KB
-- 优化: TCP 连接世代管理（失效/重连时清理下行冲刷队列，避免脏数据）
-- 优化: XHTTP 通道改用 UUID 派生的动态 Padding 标识（请求头与查询参数），去除固定特征
-- 优化: HTTPS 代理支持客户端证书请求处理，修复握手失败问题
-- 优化: 测速站点本地 204 响应限定直连场景，代理反代场景不再误拦截
-- 优化: 管理页面小屏幕（768px/480px）信息密度适配，结果过滤菜单滚动穿透防护
-- 优化: User-Agent 品牌更新为 kexue-fuxicun-top-Pages
-- 地址: 静态页面地址指向 https://fuxicun-top.github.io/kexue-fuxicun-top-Pages
-
 ## v2.1.20260726093000
 - 新增: 首页背景图 URL 可通过 admin 后台自定义配置（bgImageUrl 字段）
-- 新增: 关于弹窗增加自我介绍卡片，展示项目基本信息
+- 新增: 关于弹窗增加自我介绍卡片，注明项目基于 edgetunnel、EDT-Pages 二次开发
 - 新增: 关于弹窗完整更新日志时间线展示（按版本解析 CHANGELOG 渲染为可视化时间线）
 - 新增: 动态页面标题功能（根据时间段显示不同问候语）
 - 修复: admin 后台保存首页配置时遗漏 bgImageUrl 字段导致自定义背景图无法写入 KV
 - 修复: originalTitle 硬编码问题，优先使用 KV 数据中的 pageTitle
 - 优化: 自我介绍内容使用用户自定义措辞，更贴合个人风格
 - 优化: 座右铭更新为"开源成就你我，科技改变生活"
+- 品牌: SUBNAME 更新为"小周CF科学"
 - 地址: 静态页面地址指向 https://fuxicun-top.github.io/kexue-fuxicun-top-Pages
 
 ## v2.1.20260727000004
@@ -57,6 +23,7 @@
 - 修复: 后台管理按钮 href 使用绝对路径导致 GitHub Pages 子路径部署无法跳转
 - 优化: admin/index.html 内置默认配置，不再硬编码 GRZY_DEFAULTS，统一从 admin/grzy.json 文件读取
 - 优化: 首页替换成功，个人主页页面后台可以自定义修改个人主页的信息，支持直接自定义个人主页的引导页面
+- 品牌: SUBNAME 更新为"小周CF科学"
 - 地址: 静态页面地址指向 https://fuxicun-top.github.io/kexue-fuxicun-top-Pages
 
 ## v2.1.20260721070000
@@ -65,6 +32,7 @@
 - 优化: 滚动事件处理函数，优化结果过滤菜单的关闭逻辑
 - 优化: User-Agent 品牌更新为 kexue-fuxicun-top-Pages
 - 优化: result-filter-options 添加 overscroll-behavior: contain
+- 品牌: SUBNAME 更新为"小周CF科学"
 - 地址: 静态页面地址指向 https://fuxicun-top.github.io/kexue-fuxicun-top-Pages
 
 ## v2.1.20260710070000
@@ -76,6 +44,7 @@
 - 优化: 客户端鉴权和登录流程
 - 优化: TelegramBot 验证改为仅验证 Bot Token
 - 新增: "获取我的Chat ID"按钮
+- 品牌: SUBNAME 更新为"小周CF科学"
 - 地址: 静态页面地址指向 https://fuxicun-top.github.io/kexue-fuxicun-top-Pages
 
 ## v2.1.20260709120000
@@ -85,6 +54,7 @@
 - 新增: Trojan fallback 对接
 - 新增: 动态获取反代IP生成逻辑
 - 优化: TelegramBot 验证改为仅验证 Bot Token，新增"获取我的Chat ID"按钮
+- 品牌: SUBNAME 更新为"小周CF科学"
 - 地址: 静态页面地址指向 https://fuxicun-top.github.io/kexue-fuxicun-top-Pages
 
 ## v2.1.20260627223057
